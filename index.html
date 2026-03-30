@@ -469,19 +469,15 @@
         
         <div class="contact">
             <h2>联系方式</h2>
-            <p>付款后请联系客服获取 API Key</p>
+            <p>付款后请联系客服获取 API Key，通常 5 分钟内发送</p>
             <div class="contact-methods">
                 <div class="contact-item">
                     <span>📧</span>
-                    <span>your-email@example.com</span>
+                    <span>pcszen@gmail.com</span>
                 </div>
                 <div class="contact-item">
                     <span>💬</span>
-                    <span>微信: your_wechat_id</span>
-                </div>
-                <div class="contact-item">
-                    <span>📱</span>
-                    <span>QQ: 123456789</span>
+                    <span>微信: pcszen</span>
                 </div>
             </div>
         </div>
@@ -493,12 +489,34 @@
     </div>
     
     <script>
-        function buy(usd, cny) {
-            // 这里可以跳转到支付页面或弹出付款二维码
-            alert(`您选择了 $${usd} 额度套餐 (¥${cny})\n\n请添加微信客服完成付款：your_wechat_id\n\n付款后立即发送 API Key给您！`);
+        const API_BASE = 'https://web-production-fd367.up.railway.app';
+        
+        async function buy(usd, cny) {
+            const name = prompt('请输入你的名称（用于标识订单）:');
+            if (!name) return;
             
-            // 或者跳转到支付页面
-            // window.location.href = `/pay.html?usd=${usd}&cny=${cny}`;
+            try {
+                const response = await fetch(API_BASE + '/api/order/create', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({
+                        customer_name: name,
+                        plan: String(usd),
+                        paid_cny: cny
+                    })
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    alert(`✅ Key 创建成功！\n\n${data.api_key}\n\n请立即复制保存，此 Key 只显示一次！\n\nBase URL: ${data.base_url}\n额度: $${data.limit_usd} USD`);
+                } else {
+                    alert('❌ 创建失败: ' + data.error);
+                }
+            } catch (e) {
+                alert('❌ 网络错误，请稍后重试');
+                console.error(e);
+            }
         }
     </script>
 </body>
