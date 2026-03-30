@@ -1,0 +1,4 @@
+﻿customers.json
+config.py
+*.pyc
+__pycache__/

@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI API 购买 - GPT/Claude/Gemini 一站式接入</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            min-height: 100vh;
+            color: #fff;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        /* Header */
+        header {
+            text-align: center;
+            padding: 40px 20px;
+        }
+        
+        header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            background: linear-gradient(90deg, #00d4ff, #7b2cbf);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        
+        header p {
+            color: #a0a0a0;
+            font-size: 1.1rem;
+        }
+        
+        /* Features */
+        .features {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            flex-wrap: wrap;
+            margin: 30px 0;
+        }
+        
+        .feature {
+            text-align: center;
+            padding: 20px;
+        }
+        
+        .feature-icon {
+            font-size: 2rem;
+            margin-bottom: 10px;
+        }
+        
+        .feature h3 {
+            font-size: 1rem;
+            margin-bottom: 5px;
+        }
+        
+        .feature p {
+            color: #888;
+            font-size: 0.9rem;
+        }
+        
+        /* Pricing */
+        .pricing {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin: 40px 0;
+        }
+        
+        .plan {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 16px;
+            padding: 30px;
+            text-align: center;
+            transition: transform 0.3s, border-color 0.3s;
+            position: relative;
+        }
+        
+        .plan:hover {
+            transform: translateY(-5px);
+            border-color: #00d4ff;
+        }
+        
+        .plan.popular {
+            border-color: #7b2cbf;
+        }
+        
+        .plan.popular::before {
+            content: "🔥 最受欢迎";
+            position: absolute;
+            top: -12px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: linear-gradient(90deg, #7b2cbf, #00d4ff);
+            padding: 4px 16px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+        }
+        
+        .plan h3 {
+            font-size: 1.3rem;
+            margin-bottom: 10px;
+        }
+        
+        .plan .price {
+            font-size: 2.5rem;
+            font-weight: bold;
+            margin: 15px 0;
+        }
+        
+        .plan .price span {
+            font-size: 1rem;
+            color: #888;
+        }
+        
+        .plan .quota {
+            color: #00d4ff;
+            font-size: 0.95rem;
+            margin-bottom: 20px;
+        }
+        
+        .plan ul {
+            list-style: none;
+            text-align: left;
+            margin: 20px 0;
+        }
+        
+        .plan li {
+            padding: 8px 0;
+            color: #bbb;
+            font-size: 0.9rem;
+        }
+        
+        .plan li::before {
+            content: "✓ ";
+            color: #00d4ff;
+        }
+        
+        .buy-btn {
+            width: 100%;
+            padding: 14px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            background: linear-gradient(90deg, #00d4ff, #7b2cbf);
+            color: #fff;
+        }
+        
+        .buy-btn:hover {
+            opacity: 0.9;
+            transform: scale(1.02);
+        }
+        
+        /* Models */
+        .models {
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 16px;
+            padding: 30px;
+            margin: 40px 0;
+        }
+        
+        .models h2 {
+            text-align: center;
+            margin-bottom: 25px;
+        }
+        
+        .model-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 15px;
+        }
+        
+        .model-item {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+        }
+        
+        .model-item .name {
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+        
+        .model-item .provider {
+            color: #888;
+            font-size: 0.85rem;
+        }
+        
+        /* How it works */
+        .steps {
+            margin: 50px 0;
+        }
+        
+        .steps h2 {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        
+        .step-list {
+            display: flex;
+            justify-content: center;
+            gap: 40px;
+            flex-wrap: wrap;
+        }
+        
+        .step {
+            text-align: center;
+            max-width: 200px;
+        }
+        
+        .step-num {
+            width: 50px;
+            height: 50px;
+            background: linear-gradient(90deg, #00d4ff, #7b2cbf);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            font-weight: bold;
+            margin: 0 auto 15px;
+        }
+        
+        .step h3 {
+            margin-bottom: 8px;
+        }
+        
+        .step p {
+            color: #888;
+            font-size: 0.9rem;
+        }
+        
+        /* Contact */
+        .contact {
+            text-align: center;
+            padding: 40px;
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 16px;
+            margin: 40px 0;
+        }
+        
+        .contact h2 {
+            margin-bottom: 15px;
+        }
+        
+        .contact-methods {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            margin-top: 20px;
+            flex-wrap: wrap;
+        }
+        
+        .contact-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        /* Footer */
+        footer {
+            text-align: center;
+            padding: 30px;
+            color: #666;
+            font-size: 0.85rem;
+        }
+        
+        /* Responsive */
+        @media (max-width: 768px) {
+            header h1 {
+                font-size: 1.8rem;
+            }
+            
+            .features {
+                gap: 15px;
+            }
+            
+            .pricing {
+                grid-template-columns: 1fr;
+            }
+            
+            .step-list {
+                gap: 25px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🚀 AI API 一站式接入</h1>
+            <p>一个 Key，调用 300+ 模型 | GPT-4o、Claude、Gemini、DeepSeek</p>
+        </header>
+        
+        <div class="features">
+            <div class="feature">
+                <div class="feature-icon">⚡</div>
+                <h3>极速接入</h3>
+                <p>兼容 OpenAI 格式，改个地址就能用</p>
+            </div>
+            <div class="feature">
+                <div class="feature-icon">💰</div>
+                <h3>按量计费</h3>
+                <p>用多少付多少，无最低消费</p>
+            </div>
+            <div class="feature">
+                <div class="feature-icon">🔒</div>
+                <h3>稳定可靠</h3>
+                <p>自动故障转移，高可用架构</p>
+            </div>
+            <div class="feature">
+                <div class="feature-icon">🎯</div>
+                <h3>模型丰富</h3>
+                <p>300+ 模型任选，覆盖全场景</p>
+            </div>
+        </div>
+        
+        <div class="pricing">
+            <div class="plan">
+                <h3>体验版</h3>
+                <div class="price">¥38 <span></span></div>
+                <div class="quota">$5 USD 额度</div>
+                <ul>
+                    <li>体验版适合测试</li>
+                    <li>支持全部 300+ 模型</li>
+                    <li>永久有效，用完为止</li>
+                    <li>微信/支付宝付款</li>
+                </ul>
+                <button class="buy-btn" onclick="buy(5, 38)">立即购买</button>
+            </div>
+            
+            <div class="plan popular">
+                <h3>标准版</h3>
+                <div class="price">¥68 <span></span></div>
+                <div class="quota">$10 USD 额度</div>
+                <ul>
+                    <li>最畅销套餐</li>
+                    <li>约可调用 1000+ 次</li>
+                    <li>支持全部 300+ 模型</li>
+                    <li>优先技术支持</li>
+                </ul>
+                <button class="buy-btn" onclick="buy(10, 68)">立即购买</button>
+            </div>
+            
+            <div class="plan">
+                <h3>专业版</h3>
+                <div class="price">¥128 <span></span></div>
+                <div class="quota">$20 USD 额度</div>
+                <ul>
+                    <li>适合个人开发者</li>
+                    <li>约可调用 2000+ 次</li>
+                    <li>支持全部 300+ 模型</li>
+                    <li>专属客服对接</li>
+                </ul>
+                <button class="buy-btn" onclick="buy(20, 128)">立即购买</button>
+            </div>
+            
+            <div class="plan">
+                <h3>企业版</h3>
+                <div class="price">¥298 <span></span></div>
+                <div class="quota">$50 USD 额度</div>
+                <ul>
+                    <li>适合团队/企业</li>
+                    <li>约可调用 5000+ 次</li>
+                    <li>多 Key 管理</li>
+                    <li>开具发票</li>
+                </ul>
+                <button class="buy-btn" onclick="buy(50, 298)">立即购买</button>
+            </div>
+        </div>
+        
+        <div class="models">
+            <h2>支持的热门模型</h2>
+            <div class="model-grid">
+                <div class="model-item">
+                    <div class="name">GPT-4o</div>
+                    <div class="provider">OpenAI</div>
+                </div>
+                <div class="model-item">
+                    <div class="name">GPT-4o Mini</div>
+                    <div class="provider">OpenAI</div>
+                </div>
+                <div class="model-item">
+                    <div class="name">Claude 3.5 Sonnet</div>
+                    <div class="provider">Anthropic</div>
+                </div>
+                <div class="model-item">
+                    <div class="name">Claude 3.5 Haiku</div>
+                    <div class="provider">Anthropic</div>
+                </div>
+                <div class="model-item">
+                    <div class="name">Gemini 2.0 Flash</div>
+                    <div class="provider">Google</div>
+                </div>
+                <div class="model-item">
+                    <div class="name">Gemini 1.5 Pro</div>
+                    <div class="provider">Google</div>
+                </div>
+                <div class="model-item">
+                    <div class="name">DeepSeek V3</div>
+                    <div class="provider">DeepSeek</div>
+                </div>
+                <div class="model-item">
+                    <div class="name">DeepSeek R1</div>
+                    <div class="provider">DeepSeek</div>
+                </div>
+                <div class="model-item">
+                    <div class="name">Llama 3.3 70B</div>
+                    <div class="provider">Meta</div>
+                </div>
+                <div class="model-item">
+                    <div class="name">Qwen 2.5 72B</div>
+                    <div class="provider">阿里</div>
+                </div>
+                <div class="model-item">
+                    <div class="name">文心一言 4.0</div>
+                    <div class="provider">百度</div>
+                </div>
+                <div class="model-item">
+                    <div class="name">更多模型...</div>
+                    <div class="provider">300+ 模型可用</div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="steps">
+            <h2>购买流程</h2>
+            <div class="step-list">
+                <div class="step">
+                    <div class="step-num">1</div>
+                    <h3>选择套餐</h3>
+                    <p>根据需求选择合适的额度套餐</p>
+                </div>
+                <div class="step">
+                    <div class="step-num">2</div>
+                    <h3>扫码付款</h3>
+                    <p>微信或支付宝扫码支付</p>
+                </div>
+                <div class="step">
+                    <div class="step-num">3</div>
+                    <h3>获取 Key</h3>
+                    <p>付款后立即收到 API Key</p>
+                </div>
+                <div class="step">
+                    <div class="step-num">4</div>
+                    <h3>开始使用</h3>
+                    <p>替换 base_url 即可调用</p>
+                </div>
+            </div>
+        </div>
+        
+        <div class="contact">
+            <h2>联系方式</h2>
+            <p>付款后请联系客服获取 API Key</p>
+            <div class="contact-methods">
+                <div class="contact-item">
+                    <span>📧</span>
+                    <span>your-email@example.com</span>
+                </div>
+                <div class="contact-item">
+                    <span>💬</span>
+                    <span>微信: your_wechat_id</span>
+                </div>
+                <div class="contact-item">
+                    <span>📱</span>
+                    <span>QQ: 123456789</span>
+                </div>
+            </div>
+        </div>
+        
+        <footer>
+            <p>© 2026 AI API 服务平台 | 仅供学习交流使用</p>
+            <p style="margin-top: 10px;">免责声明：本服务基于 OpenRouter 提供技术支持</p>
+        </footer>
+    </div>
+    
+    <script>
+        function buy(usd, cny) {
+            // 这里可以跳转到支付页面或弹出付款二维码
+            alert(`您选择了 $${usd} 额度套餐 (¥${cny})\n\n请添加微信客服完成付款：your_wechat_id\n\n付款后立即发送 API Key给您！`);
+            
+            // 或者跳转到支付页面
+            // window.location.href = `/pay.html?usd=${usd}&cny=${cny}`;
+        }
+    </script>
+</body>
+</html>
